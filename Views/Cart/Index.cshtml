@@ -1,0 +1,44 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Корзина"; Layout = "_Layout";
+}
+
+<h2>Ваша корзина</h2>
+
+@if (!Model.Any())
+{
+    <p>Корзина пуста. <a asp-controller="Home" asp-action="Index">Перейти в каталог</a></p>
+}
+else
+{
+    <table class="simple-table">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>Кол-во</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Shoe.Name</td>
+                    <td>@((item.Shoe.HasDiscount ? item.Shoe.DiscountedPrice : item.Shoe.Price).ToString("C"))</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Total.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" style="text-align: right;"><strong>Итого:</strong></td>
+                <td><strong>@ViewBag.TotalSum.ToString("C")</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+    <form asp-action="Checkout" method="post" style="margin-top: 20px;">
+        <button type="submit" class="btn">Оформить заказ</button>
+    </form>
+}

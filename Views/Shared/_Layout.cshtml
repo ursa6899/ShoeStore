@@ -1,0 +1,64 @@
+﻿@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    var httpContext = HttpContextAccessor.HttpContext;
+    var session = httpContext?.Session;
+    var userName = session?.GetString("UserName");
+    var userRole = session?.GetString("UserRole");
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ShoeStore</title>
+    <link rel="stylesheet" href="~/css/style.css" />
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="/" class="logo-link">
+                <img src="/images/logo.png" alt="Лого" class="logo-img" />
+                <span class="logo-text">ShoeStore</span>
+            </a>
+
+            <nav class="main-nav">
+                <a href="/Home/Index" class="nav-btn">Каталог</a>
+            </nav>
+
+            <div class="user-area">
+                @if (userName != null)
+                {
+                    <div class="dropdown">
+                        <button class="dropdown-btn" id="dropdownBtn">
+                            @userName <span class="arrow">▼</span>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="/Cart/Index">Корзина</a>
+                            @if (userRole == "Admin")
+                            {
+                                <a href="/Admin/Index">Админ-панель</a>
+                            }
+                            <a href="/Account/Logout" class="logout-link">Выйти</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="btn">Войти</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer>
+        <p>Учебный проект 2026</p>
+    </footer>
+
+    @RenderSection("Scripts", required: false)
+    <script src="~/js/site.js"></script>
+</body>
+</html>

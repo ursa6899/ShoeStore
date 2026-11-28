@@ -1,0 +1,60 @@
+﻿@model IEnumerable<ShoeStore.Models.Shoe>
+@{
+    ViewData["Title"] = "Каталог обуви"; Layout = "_Layout";
+}
+
+<h2>Каталог товаров</h2>
+
+<!-- Динамический поиск и фильтр БЕЗ кнопки -->
+<div class="filters">
+    <input type="text" id="searchInput" placeholder="Поиск по названию..." />
+    <select id="categoryFilter">
+        <option value="all">Все категории</option>
+        @foreach (var cat in ViewBag.Categories)
+        {
+            <option value="@cat.Name">@cat.Name</option>
+        }
+    </select>
+</div>
+
+<div class="catalog-grid" id="catalogGrid">
+    @foreach (var item in Model)
+    {
+        <div class="product-card" data-name="@item.Name.ToLower()" data-category="@item.Category?.Name">
+            <a href="/Home/Details/@item.Id" class="card-link">
+                <div class="product-img">
+                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/placeholder.png" : item.ImageUrl)" alt="@item.Name" />
+                </div>
+                <h3>@item.Name</h3>
+                <p class="category">@item.Category?.Name</p>
+                <p class="price">
+                    @if (item.HasDiscount)
+                    {
+                        <span class="old-price">@item.Price.ToString("C")</span>
+                        <span class="new-price">@item.DiscountedPrice.ToString("C")</span>
+                        <span class="discount-badge">-25%</span>
+                    }
+                    else
+                    {
+                        <span>@item.Price.ToString("C")</span>
+                    }
+                </p>
+                <p class="stock @(item.Stock <= 3 ? "stock-low" : "")">
+                    Остаток: @item.Stock шт.
+                </p>
+                <p class="desc">@item.Description</p>
+            </a>
+            @if (Context.Session.GetString("UserRole") == "Client" || Context.Session.GetString("UserRole") == "Admin")
+            {
+                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="add-to-cart-form">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <input type="number" name="quantity" value="1" min="1" max="@item.Stock" class="qty-input" required />
+                    <button type="submit" class="btn">В корзину</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+}

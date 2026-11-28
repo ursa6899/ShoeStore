@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Вход в систему"; Layout = "_Layout";
+}
+<h2>Авторизация</h2>
+<form asp-action="Login" method="post" class="simple-form">
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <label for="login">Выберите пользователя:</label>
+    <select name="login" id="login" required>
+        <option value="">-- Выберите --</option>
+        @foreach (var user in ViewBag.Users)
+        {
+            <option value="@user.Login">@user.FullName (@user.Role)</option>
+        }
+    </select>
+    <button type="submit" class="btn">Войти</button>
+</form>

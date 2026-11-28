@@ -1,0 +1,56 @@
+﻿@model ShoeStore.Models.Shoe
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "_Layout";
+}
+
+<div class="product-details">
+    <div class="details-image">
+        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/placeholder.png" : Model.ImageUrl)" alt="@Model.Name" />
+    </div>
+    <div class="details-info">
+        <p class="breadcrumb">
+            <a href="/Home/Index">Каталог</a> / @Model.Category?.Name / @Model.Name
+        </p>
+        <h1>@Model.Name</h1>
+        <p class="category-tag">@Model.Category?.Name</p>
+        
+        <div class="price-block">
+            @if (Model.HasDiscount)
+            {
+                <span class="old-price">@Model.Price.ToString("C")</span>
+                <span class="new-price">@Model.DiscountedPrice.ToString("C")</span>
+                <span class="discount-badge">-25%</span>
+            }
+            else
+            {
+                <span class="current-price">@Model.Price.ToString("C")</span>
+            }
+        </div>
+
+        <p class="stock @(Model.Stock <= 3 ? "stock-low" : "")">
+            @(Model.Stock > 0 ? $"В наличии: {Model.Stock} шт." : "Нет в наличии")
+        </p>
+
+        <div class="description-block">
+            <h3>Описание</h3>
+            <p>@Model.Description</p>
+        </div>
+
+        @if (Model.Stock > 0 && (Context.Session.GetString("UserRole") == "Client" || Context.Session.GetString("UserRole") == "Admin"))
+        {
+            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="order-form">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label>Количество:</label>
+                <input type="number" name="quantity" value="1" min="1" max="@Model.Stock" class="qty-input" />
+                <button type="submit" class="btn btn-large">🛒 Заказать</button>
+            </form>
+        }
+        else if (Model.Stock == 0)
+        {
+            <p class="out-of-stock">Товар закончился</p>
+        }
+    </div>
+</div>
+
+<a href="/Home/Index" class="btn" style="margin-top: 30px;">← Назад в каталог</a>
